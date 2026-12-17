@@ -41,6 +41,25 @@ const getJSTToday = () => {
   return `${year}-${month}-${day}`;
 };
 
+// 日本時間の日時を YYYYMMDDHHmmss 形式で取得
+const getJSTTimestamp = () => {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+
+  const getPart = (type: string) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+
+  return `${getPart("year")}${getPart("month")}${getPart("day")}${getPart("hour")}${getPart("minute")}${getPart("second")}`;
+};
+
 // 今日から指定日数前の日付を取得
 const getJSTDaysAgo = (days: number) => {
   const [year, month, day] = getJSTToday().split("-").map(Number);
@@ -250,7 +269,7 @@ export default function DownloadSelection() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "sensor_readings.csv";
+      link.download = `sensor_readings_${getJSTTimestamp()}.csv`;
       document.body.appendChild(link);
       link.click();
       link.remove();
