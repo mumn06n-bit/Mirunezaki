@@ -1,3 +1,4 @@
+import { supabase } from "../lib/supabase"; // ここは本番では消してください
 
 export type SensorPosition = {
   latitude: number | null;
@@ -25,6 +26,8 @@ export type SensorRecord = {
   positions?: Record<PositionKey, SensorPosition>;
 };
 
+/* ここの---に囲まれたところは変更前に戻すこと */
+/* ----------------------- */
 const CACHE_MS = 60 * 1000;
 
 const cache = new Map<
@@ -36,10 +39,128 @@ let latestPositionsCache:
   | { request: Promise<LatestSensorPositions>; fetchedAt: number }
   | undefined;
 
+// DBのsensor_readings 1行
+type DbRow = {
+  sensor_id: string;
+  datetime: string;
+  outside_temp: number | null;
+  water_temp: number | null;
+  salinity: number | null;
+  do_mgl: number | null;
+  pos1: number | null;
+  pos2: number | null;
+  pos3: number | null;
+};
+
+const POSITION_KEYS: Record<string, PositionKey> = {
+  salinity: "salinity",
+  do1: "DO01",
+  do2: "DO02",
+  do3: "DO03",
+};
+
+const COLUMNS =
+  "sensor_id,datetime,outside_temp,water_temp,salinity,do_mgl,pos1,pos2,pos3";
+
+const PAGE_SIZE = 1000;
+
 export const toDateString = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-export const fetchSensorData = (date?: Date): Promise<SensorRecord[]> => {
+function convertGPS(a: number, b: number, c: number) {
+  const value = Math.round(a * 100);
+
+  const latitudeDegree = Math.floor(value / 256);
+  const longitudeDegree = value % 256;
+
+  const latitudeMinute = b / 10;
+  const longitudeMinute = c / 10;
+
+  const latitudeDecimal = latitudeDegree + latitudeMinute / 60;
+  const longitudeDecimal = longitudeDegree + longitudeMinute / 60;
+
+  return {
+    latitudeDecimal,
+    longitudeDecimal,
+    latitudeDMS: `${latitudeDegree}°${latitudeMinute.toFixed(3)}'N`,
+    longitudeDMS: `${longitudeDegree}°${longitudeMinute.toFixed(3)}'E`,
+  };
+}
+
+const emptyPosition = (): SensorPosition => ({
+  latitude: null,
+  longitude: null,
+  latitudeDMS: null,
+  longitudeDMS: null,
+});
+
+const toPosition = (
+  a: number | null,
+  b: number | null,
+  c: number | null
+): SensorPosition => {
+  if (a === null || b === null || c === null) {
+    return emptyPosition();
+  }
+
+  const gps = convertGPS(a, b, c);
+
+  return {
+    latitude: gps.latitudeDecimal,
+    longitude: gps.longitudeDecimal,
+    latitudeDMS: gps.latitudeDMS,
+    longitudeDMS: gps.longitudeDMS,
+  };
+};
+
+// 日時を日本時間のYYYY-MM-DDTHH:MM:00に変換
+const toJstKey = (value: string) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+
+  const jst = new Date(date.getTime() + 9 * 60 * 60 * 1000);
+  return jst.toISOString().slice(0, 16) + ":00";
+};
+
+// DBからデータを1000件ずつ取得
+const fetchRows = async (
+  range?: { from: string; to: string }
+): Promise<DbRow[]> => {
+  const rows: DbRow[] = [];
+
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    let query = supabase
+      .from("sensor_readings")
+      .select(COLUMNS);
+
+    if (range) {
+      query = query
+        .gte("datetime", range.from)
+        .lt("datetime", range.to);
+    }
+
+    const { data, error } = await query
+      .order("datetime", { ascending: true })
+      .order("sensor_id", { ascending: true })
+      .range(offset, offset + PAGE_SIZE - 1);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    const page = (data ?? []) as unknown as DbRow[];
+    rows.push(...page);
+
+    if (page.length < PAGE_SIZE) break;
+  }
+
+  return rows;
+};
+
+// センサーデータを取得
+export const fetchSensorData = (
+  date?: Date
+): Promise<SensorRecord[]> => {
   const dateString = date ? toDateString(date) : "";
   const cached = cache.get(dateString);
 
@@ -47,29 +168,93 @@ export const fetchSensorData = (date?: Date): Promise<SensorRecord[]> => {
     return cached.request;
   }
 
-  const url = dateString
-    ? `/api/sensors?date=${dateString}`
-    : "/api/sensors";
+  let range: { from: string; to: string } | undefined;
 
-  const request = fetch(url)
-    .then(async (response) => {
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+  if (dateString) {
+    const start = new Date(`${dateString}T00:00:00+09:00`);
+
+    range = {
+      from: start.toISOString(),
+      to: new Date(
+        start.getTime() + 24 * 60 * 60 * 1000
+      ).toISOString(),
+    };
+  }
+
+  const request = (async () => {
+    const rows = await fetchRows(range);
+    const records = new Map<string, SensorRecord>();
+
+    for (const row of rows) {
+      const key = toJstKey(row.datetime);
+      if (!key) continue;
+
+      let record = records.get(key);
+
+      if (!record) {
+        record = {
+          datetime: key,
+          waterTemp: null,
+          outsideTemp: null,
+          salinity: null,
+          oxygen1: null,
+          oxygen2: null,
+          oxygen3: null,
+          positions: {
+            salinity: emptyPosition(),
+            DO01: emptyPosition(),
+            DO02: emptyPosition(),
+            DO03: emptyPosition(),
+          },
+        };
+
+        records.set(key, record);
       }
 
-      return (await response.json()) as SensorRecord[];
-    })
-    .catch((error) => {
-      cache.delete(dateString);
-      throw error;
-    });
+      if (row.sensor_id === "salinity") {
+        record.outsideTemp = row.outside_temp;
+        record.waterTemp = row.water_temp;
+        record.salinity = row.salinity;
+      } else if (row.sensor_id === "do1") {
+        record.oxygen1 = row.do_mgl;
+      } else if (row.sensor_id === "do2") {
+        record.oxygen2 = row.do_mgl;
+      } else if (row.sensor_id === "do3") {
+        record.oxygen3 = row.do_mgl;
+      }
 
-  cache.set(dateString, { request, fetchedAt: Date.now() });
+      const positionKey = POSITION_KEYS[row.sensor_id];
+
+      if (positionKey) {
+        const position = toPosition(
+          row.pos1,
+          row.pos2,
+          row.pos3
+        );
+
+        if (position.latitude !== null) {
+          record.positions![positionKey] = position;
+        }
+      }
+    }
+
+    return [...records.values()].sort((a, b) =>
+      a.datetime.localeCompare(b.datetime)
+    );
+  })().catch((error) => {
+    cache.delete(dateString);
+    throw error;
+  });
+
+  cache.set(dateString, {
+    request,
+    fetchedAt: Date.now(),
+  });
 
   return request;
 };
 
-// 地図用：センサーごとの最新位置だけを取得する
+// 地図用：センサーごとの最新位置を取得
 export const fetchLatestSensorPositions =
   (): Promise<LatestSensorPositions> => {
     if (
@@ -79,18 +264,69 @@ export const fetchLatestSensorPositions =
       return latestPositionsCache.request;
     }
 
-    const request = fetch("/api/sensors?positionsOnly=1")
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
+    const request = (async () => {
+      const latestPositions: Record<PositionKey, SensorPosition> = {
+        salinity: emptyPosition(),
+        DO01: emptyPosition(),
+        DO02: emptyPosition(),
+        DO03: emptyPosition(),
+      };
 
-        return (await response.json()) as LatestSensorPositions;
-      })
-      .catch((error) => {
-        latestPositionsCache = undefined;
-        throw error;
-      });
+      const latestTimes: Partial<Record<PositionKey, string>> = {};
+
+      await Promise.all(
+        Object.entries(POSITION_KEYS).map(async ([sensorId, key]) => {
+          const { data, error } = await supabase
+            .from("sensor_readings")
+            .select("datetime,pos1,pos2,pos3")
+            .eq("sensor_id", sensorId)
+            .not("pos1", "is", null)
+            .not("pos2", "is", null)
+            .not("pos3", "is", null)
+            .order("datetime", { ascending: false })
+            .limit(1);
+
+          if (error) {
+            throw new Error(error.message);
+          }
+
+          const row = data?.[0] as
+            | {
+              datetime: string;
+              pos1: number | null;
+              pos2: number | null;
+              pos3: number | null;
+            }
+            | undefined;
+
+          if (!row) return;
+
+          latestPositions[key] = toPosition(
+            row.pos1,
+            row.pos2,
+            row.pos3
+          );
+
+          const jstKey = toJstKey(row.datetime);
+          if (jstKey) latestTimes[key] = jstKey;
+        })
+      );
+
+      const latestDatetime =
+        Object.values(latestTimes)
+          .filter((value): value is string => value !== undefined)
+          .sort()
+          .at(-1) ?? null;
+
+      return {
+        positions: latestPositions,
+        datetime: latestDatetime,
+        positionDatetimes: latestTimes,
+      };
+    })().catch((error) => {
+      latestPositionsCache = undefined;
+      throw error;
+    });
 
     latestPositionsCache = {
       request,
@@ -99,6 +335,8 @@ export const fetchLatestSensorPositions =
 
     return request;
   };
+  /* ----------------------- */
+
 
 // ---- グラフ画面で共通に使う部品 ----
 
@@ -190,7 +428,7 @@ export const makeGraphPoints = (
     // 最新データの日付と今日を比較
     const endDate =
       sortedDates.length > 0 &&
-      sortedDates[sortedDates.length - 1] > dateString
+        sortedDates[sortedDates.length - 1] > dateString
         ? sortedDates[sortedDates.length - 1]
         : dateString;
 

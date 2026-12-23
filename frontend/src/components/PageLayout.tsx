@@ -1,3 +1,4 @@
+
 import "./PageLayout.css";
 
 import { useState } from "react";
@@ -10,47 +11,48 @@ type PageLayoutProps = {
   showBackButton?: boolean;
   className?: string;
   helpSteps?: HelpStep[];
+  onBackClick?: () => void;
 };
 
-//ヘッダーとページ内容のセットを共通化
+// ヘッダーとページ内容のセットを共通化
 export default function PageLayout({
   title,
   children,
   showBackButton = false,
   className = "",
   helpSteps = [],
+  onBackClick,
 }: PageLayoutProps) {
-
-  // ヘルプの表示状態
   const [showHelp, setShowHelp] = useState(false);
 
-  // ヘルプを開始
   const handleHelpClick = () => {
     if (helpSteps.length === 0) return;
     setShowHelp(true);
   };
 
-  // ヘルプを終了
   const handleHelpClose = () => {
     setShowHelp(false);
   };
+
   return (
     <div className={`page ${className}`}>
-
-      <Header title={title} showBackButton={showBackButton} onHelpClick={handleHelpClick}/>
+      <Header
+        title={title}
+        showBackButton={showBackButton}
+        onHelpClick={handleHelpClick}
+        onBackClick={onBackClick}
+      />
 
       <main className="page-content">
         {children}
       </main>
 
-      {/* ヘルプ表示 */}
       {showHelp && (
         <HelpOverlay
           steps={helpSteps}
           onClose={handleHelpClose}
         />
       )}
-
     </div>
   );
 }
