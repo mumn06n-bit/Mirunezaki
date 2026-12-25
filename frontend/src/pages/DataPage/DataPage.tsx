@@ -132,6 +132,14 @@ const DO_FIELD: Record<
   DO03: "oxygen3",
 };
 
+type SlotKey = "salinity" | "do1" | "do2" | "do3";
+const DO_SLOT: Record<string, SlotKey> = {
+  DO01: "do1",
+  DO02: "do2",
+  DO03: "do3",
+};
+type CatalogNames = Partial<Record<SlotKey, string>>;
+
 type ValueField =
   | "outsideTemp"
   | "waterTemp"
@@ -160,6 +168,7 @@ export default function DataPage() {
   const navigate = useNavigate();
 
   const [doSensor, setDoSensor] = useState("DO01");
+  const [names, setNames] = useState<CatalogNames>({});
 
   // 保存された日時が30分以内か確認
   const shouldRestoreSavedSelection = isSavedFresh();
@@ -212,6 +221,28 @@ export default function DataPage() {
   useEffect(() => {
     localStorage.setItem("dataTime", time);
   }, [time]);
+
+  // 台帳が取得できない場合も、従来の名前で測定値を表示する。
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetch("/api/sensor-catalog", { signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const rows: { slot_key: SlotKey; display_name: string | null }[] =
+          await response.json();
+        const catalog: CatalogNames = {};
+        for (const row of rows) {
+          const name = row.display_name?.trim();
+          if (name) catalog[row.slot_key] = name;
+        }
+        if (!signal.aborted) setNames(catalog);
+      })
+      .catch((error) => {
+        if (!signal.aborted) console.error("センサー台帳の取得に失敗しました:", error);
+      });
+    return () => controller.abort();
+  }, []);
 
   // DOセンサーの設定を読み込む
   useEffect(() => {
@@ -547,7 +578,7 @@ export default function DataPage() {
                 : ""
                 }`}
             >
-              <span>塩分濃度</span>
+              <span>{names.salinity ?? "塩分濃度"}</span>
               {renderValue(salinityStatus, "‰")}
             </div>
 
@@ -569,7 +600,7 @@ export default function DataPage() {
               <div>
                 <span>
                   溶存酸素{" "}
-                  <small className="sensor-name">({doSensor})</small>
+                  <small className="sensor-name">({names[DO_SLOT[doSensor]] ?? doSensor})</small>
                 </span>
               </div>
 
