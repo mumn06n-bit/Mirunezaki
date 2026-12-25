@@ -31,7 +31,7 @@ export default async function handler(
     // 過去の測定値にも使うため、現在の稼働状況や機器の割り当ては問わない。
     const { data, error } = await supabase
       .from("sensor_slots")
-      .select("slot_key,display_name")
+      .select("slot_key,display_name,profile_key")
      
 
     if (error) throw error;
