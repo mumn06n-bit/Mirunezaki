@@ -188,6 +188,17 @@ export default function SettingPage() {
         </div>
 
       </div>
+
+      {/* 管理者ページへの移動ボタン */}
+      <div className="admin-page-button-area">
+        <button
+          className="admin-page-button"
+          onClick={() => navigate("/admin/sensors")}
+        >
+          管理者ページ
+        </button>
+      </div>
+
     </PageLayout>
   );
 }

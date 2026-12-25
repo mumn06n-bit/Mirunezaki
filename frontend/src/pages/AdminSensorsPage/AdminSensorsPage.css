@@ -1,0 +1,506 @@
+.admin-sensors-page {
+  width: 100%;
+}
+
+.admin-sensors-container {
+  width: 100%;
+  min-height: 100%;
+  padding: 20px 0 40px;
+  background-color: var(--secondary);
+  box-sizing: border-box;
+}
+
+.admin-sensors-description {
+  margin: 0 16px 16px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* 再設定が必要な場合の警告 */
+.admin-leave-warning {
+  margin: 0 16px 14px;
+  padding: 12px 14px;
+  border: 1px solid #e53935;
+  border-radius: 6px;
+  background-color: #fff1f0;
+  color: #d32f2f;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.6;
+}
+
+.admin-leave-warning-detail {
+  margin: 0 16px 14px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background-color: #fff1f0;
+  color: #d32f2f;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* センサ一覧 */
+.admin-sensor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+/* センサ1件分のまとまり */
+.admin-sensor-item {
+  width: 100%;
+  border: 1px solid #c5d3df;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: var(--white);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+/* 一覧のセンサボタン */
+.admin-sensor-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 0;
+  background-color: var(--white);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.admin-sensor-row.is-expanded {
+  border-bottom: 1px solid #c5d3df;
+}
+
+.admin-sensor-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.admin-sensor-id {
+  font-size: 14px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.admin-sensor-chevron {
+  margin-left: 8px;
+  font-size: 10px;
+  color: #888888;
+}
+
+/* 展開部分 */
+.admin-sensor-detail {
+  width: 100%;
+  padding: 14px;
+  background-color: #f8fbfd;
+  border-top: 1px solid #c5d3df;
+  box-sizing: border-box;
+  animation: sensor-expand 0.2s ease-out;
+}
+
+.admin-sensor-detail-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 0 4px 10px;
+  border-bottom: 1px solid #888888;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.admin-sensor-detail-heading span:last-child {
+  overflow-wrap: anywhere;
+}
+
+.admin-sensor-detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 設定項目 */
+.admin-sensor-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+}
+
+.admin-sensor-field label,
+.admin-sensor-field>span:first-child {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.admin-sensor-field input,
+.admin-sensor-field select {
+  width: 58%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 0;
+  background-color: #dddddd;
+  color: var(--text);
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.admin-sensor-field input:focus,
+.admin-sensor-field select:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+/* ID入力欄とエラーメッセージ */
+.admin-sensor-input-area {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 58%;
+  min-width: 0;
+}
+
+.admin-sensor-field .admin-sensor-input-area input {
+  width: 100%;
+}
+
+.admin-input-error {
+  color: #e53935;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* 接続テスト */
+.admin-connection-test-button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 100px;
+  min-height: 34px;
+  padding: 3px 5px;
+  border: none;
+  border-radius: 5px;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.admin-connection-test-button:hover:not(:disabled) {
+  background-color: #e9eef2;
+}
+
+.admin-connection-test-button:active:not(:disabled) {
+  opacity: 0.7;
+}
+
+.admin-connection-test-button:disabled {
+  cursor: wait;
+}
+
+/* 接続テスト結果の共通表示 */
+.admin-connection-status,
+.admin-status-success,
+.admin-status-failure {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 未実施 */
+.admin-status-pending {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #dddddd;
+  color: #666666;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+/* テスト中 */
+.admin-status-testing {
+  font-size: 12px;
+  color: #777777;
+}
+
+/* 成功 */
+.admin-status-success .admin-status-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: #319b60;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+/* 失敗 */
+.admin-status-failure .admin-status-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: #e53935;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.admin-status-note {
+  font-size: 12px;
+  color: #777777;
+}
+
+/* 有効化と削除 */
+.admin-sensor-detail-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+
+.admin-active-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.admin-active-toggle input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.admin-toggle-slider {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 22px;
+  border-radius: 20px;
+  background-color: #bbbbbb;
+  transition: background-color 0.2s;
+}
+
+.admin-toggle-slider::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: white;
+  content: "";
+  transition: transform 0.2s;
+}
+
+.admin-active-toggle input:checked+.admin-toggle-slider {
+  background-color: #4685b0;
+}
+
+.admin-active-toggle input:checked+.admin-toggle-slider::before {
+  transform: translateX(24px);
+}
+
+.admin-active-toggle input:focus-visible+.admin-toggle-slider {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.admin-sensor-delete {
+  padding: 5px 8px;
+  border: none;
+  background: transparent;
+  color: #e53935;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* センサ追加 */
+.admin-sensor-add-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.admin-sensor-add-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 4px 12px;
+  border: none;
+  background-color: var(--white);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.admin-add-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: #4685b0;
+  color: white;
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* 新規登録ボタン */
+.admin-sensor-add-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.admin-sensor-save,
+.admin-sensor-cancel {
+  min-width: 76px;
+  height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.admin-sensor-save {
+  background-color: var(--primary);
+  color: var(--text-white);
+}
+
+.admin-sensor-save:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.admin-sensor-cancel {
+  background-color: #bcc6cd;
+  color: white;
+}
+
+/* 操作時 */
+.admin-sensor-row:active,
+.admin-sensor-add-button:active {
+  opacity: 0.8;
+}
+
+.admin-sensor-delete:hover,
+.admin-sensor-save:hover,
+.admin-sensor-cancel:hover {
+  opacity: 0.85;
+}
+
+/* 展開アニメーション */
+@keyframes sensor-expand {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* 保存ボタン */
+.admin-sensors-save-area {
+  display: flex;
+  justify-content: center;
+  margin: 28px 0 24px;
+}
+
+.admin-sensors-save-button {
+  width: 80%;
+  max-width: 320px;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--primary);
+  color: #fff;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.admin-sensors-save-button:active {
+  opacity: 0.8;
+}
+
+/* 未保存の変更 */
+.admin-unsaved-message {
+  margin: 18px 0 0;
+  color: #d18a20;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* 保存エラー */
+.admin-save-errors {
+  margin-top: 20px;
+  padding: 14px;
+  border: 1px solid #e5a0a0;
+  border-radius: 8px;
+  background-color: #fff5f5;
+  color: #c62828;
+  font-size: 13px;
+}
+
+.admin-save-errors p {
+  margin: 0 0 8px;
+  font-weight: bold;
+}
+
+.admin-save-errors ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.admin-save-errors li {
+  margin-top: 5px;
+}
+
+/* 保存完了 */
+.admin-save-message {
+  margin: 18px 0 0;
+  color: #24834a;
+  font-size: 14px;
+  font-weight: bold;
+  text-align: center;
+}
