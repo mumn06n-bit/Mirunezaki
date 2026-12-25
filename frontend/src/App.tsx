@@ -9,6 +9,7 @@ import DownloadSelection from "./pages/DataPage/DownloadSelection";//CSVダウ�
 import CompareSettingPage from "./pages/ComparePage/CompareSetting"
 import MapPage from "./pages/SettingPage/map";//マップ用ページ 
 import BottomNavigation from "./components/BottomNavigation";
+import AdminSensorsPage from "./pages/AdminSensorsPage/AdminSensorsPage";//管理者用ページ
 
 //画面遷移の設定
 function App() {
@@ -32,6 +33,8 @@ function App() {
         <Route path="/settings" element={<SettingsPage />} />
 
         <Route path="/sensor-map" element={<MapPage />} />
+        {/* 管理者用ページへの遷移 */}
+        <Route path="/admin/sensors" element={<AdminSensorsPage />} />
       </Routes>
 
       <BottomNavigation />

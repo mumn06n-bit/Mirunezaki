@@ -95,8 +95,8 @@
   width: 140px;
   height: 36px;
 
-  /* background-color: var(--primary); */
-  background-color: #bcc6cd;
+  background-color: var(--primary);
+  /* background-color: #bcc6cd; */
   color: var(--text-white);
 
   border: none;
@@ -110,4 +110,27 @@
 
 .map-select-button:hover {
   opacity: 0.9;
+}
+
+/* 管理者ページへの移動ボタン */
+.admin-page-button-area {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 24px 20px;
+}
+
+.admin-page-button {
+  min-width: 150px;
+  height: 42px;
+  padding: 0 12px;
+
+  background-color: var(--primary);
+  color: var(--text-white);
+
+  border: none;
+  border-radius: 10px;
+
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
 }
