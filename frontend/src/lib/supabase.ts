@@ -1,4 +1,3 @@
-// libファイル自体本番では使いません、ファイルごと消してください
 import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -13,8 +12,9 @@ export const supabase = createClient(
   supabaseKey,
   {
     auth: {
-      persistSession: false,
-      autoRefreshToken: false,
+      persistSession: true,
+      autoRefreshToken: true,
+      storage: sessionStorage,
     },
   }
 );

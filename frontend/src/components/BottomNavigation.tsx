@@ -13,8 +13,11 @@ export default function BottomNavigation() {
     location.pathname === "/compare" ||
     location.pathname === "/compare-setting";
 
-  // 地図ページを開いているか判定
-  const isMapPage = location.pathname === "/sensor-map";
+  // 歯車アイコンを白くするページの判定
+  const isSettingsWhite =
+    location.pathname === "/sensor-map" ||
+    location.pathname === "/admin/login" ||
+    location.pathname === "/admin/sensors";
 
   // CSVダウンロードページを開いているか判定
   const isDownloadPage = location.pathname === "/download-selection";
@@ -23,9 +26,9 @@ export default function BottomNavigation() {
     <nav className="bottom-navigation">
       <NavLink
         to="/data"
-        className={ isDataActive ? "nav-item active" : isDownloadPage
-              ? "nav-item download-page-data"
-              : "nav-item"
+        className={isDataActive ? "nav-item active" : isDownloadPage
+          ? "nav-item download-page-data"
+          : "nav-item"
         }
       >
         <Icons.Newspaper size={40} />
@@ -53,7 +56,7 @@ export default function BottomNavigation() {
           [
             "nav-item",
             isActive ? "active" : "",
-            isMapPage ? "map-page-settings" : "",
+            isSettingsWhite ? "map-page-settings" : "",
           ]
             .filter(Boolean)
             .join(" ")
