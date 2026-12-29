@@ -123,7 +123,7 @@ export default function AdminSensorsPage() {
   const [newType, setNewType] = useState<SensorType>("DO");
   const [newName, setNewName] = useState("");
   const [newSensorId, setNewSensorId] = useState("");
-
+  
   // 保存時のエラー
   const [saveErrors, setSaveErrors] = useState<string[]>([]);
 
