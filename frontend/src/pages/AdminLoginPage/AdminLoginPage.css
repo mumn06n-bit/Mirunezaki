@@ -1,0 +1,77 @@
+.admin-login-page .page-content {
+    background-color: var(--white);
+}
+
+.admin-login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    padding: 24px;
+}
+
+.admin-login-form {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.admin-login-form h2 {
+    margin: 0 0 8px;
+    text-align: center;
+    font-size: 22px;
+    color: var(--black);
+}
+
+.admin-login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-login-field label {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--black);
+}
+
+.admin-login-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    background-color: white;
+}
+
+.admin-login-field input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.admin-login-error {
+    margin: 0;
+    color: #dc2626;
+    font-size: 13px;
+    text-align: center;
+}
+
+.admin-login-button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--primary);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.admin-login-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
