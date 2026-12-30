@@ -60,8 +60,8 @@ export default function AdminSetPasswordPage() {
       const { error } = await auth.current.auth.updateUser({ password });
       if (error) {
         setErrorMessage(
-          error.code === "weak_password" && error.message.trim()
-            ? `パスワードの条件を満たしていません。 ${error.message}`
+          error.code === "weak_password"
+            ? "パスワードは6文字以上で、小文字・大文字・数字を含めてください。"
             : PASSWORD_UPDATE_ERROR,
         );
         return;
