@@ -75,3 +75,9 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+.admin-login-link {
+    color: var(--primary);
+    font-size: 14px;
+    text-align: center;
+}

@@ -11,13 +11,15 @@ import MapPage from "./pages/SettingPage/map";
 import BottomNavigation from "./components/BottomNavigation";
 import AdminRoute from "./components/AdminRoute";
 import AdminLoginPage from "./pages/AdminLoginPage/AdminLoginPage";
+import AdminForgotPasswordPage from "./pages/AdminForgotPasswordPage/AdminForgotPasswordPage";
+import AdminSetPasswordPage from "./pages/AdminSetPasswordPage/AdminSetPasswordPage";
 
 // 画面遷移の設定
 function App() {
   const location = useLocation();
 
-  // ログイン画面では下部ナビゲーションを非表示
-  const showBottomNavigation = location.pathname !== "/admin/login";
+  const isAdminAuthPage = ["/admin/login", "/admin/forgot-password", "/admin/set-password"]
+    .includes(location.pathname);
 
   return (
     <>
@@ -37,10 +39,12 @@ function App() {
 
         {/* 管理者用ページ */}
         <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/admin/forgot-password" element={<AdminForgotPasswordPage />} />
+        <Route path="/admin/set-password" element={<AdminSetPasswordPage />} />
         <Route path="/admin/sensors" element={<AdminRoute />} />
       </Routes>
 
-      {showBottomNavigation && <BottomNavigation />}
+      {!isAdminAuthPage && <BottomNavigation />}
     </>
   );
 }
