@@ -1,19 +1,23 @@
 .admin-sensors-page {
   width: 100%;
+  background-color: var(--secondary);
+}
+
+.admin-sensors-page .page-content {
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 0;
+  background-color: var(--secondary);
 }
 
 .admin-sensors-container {
   width: 100%;
   min-height: 100%;
-  padding: 20px 0 40px;
+  height: auto;
+  flex-shrink: 0;
+  padding: 20px 0 5vh;
   background-color: var(--secondary);
   box-sizing: border-box;
-}
-
-.admin-sensors-description {
-  margin: 0 16px 16px;
-  font-size: 14px;
-  color: var(--text);
 }
 
 /* 再設定が必要な場合の警告 */
