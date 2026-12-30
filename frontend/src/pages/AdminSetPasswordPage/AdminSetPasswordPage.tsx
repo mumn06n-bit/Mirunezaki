@@ -5,6 +5,7 @@ import { createPasswordSetupAuth } from "@/lib/supabase";
 import "../AdminLoginPage/AdminLoginPage.css";
 
 const PASSWORD_UPDATE_ERROR = "パスワードを設定できませんでした。時間をおいて再度お試しください。";
+const PASSWORD_REQUIREMENTS = "パスワードは6文字以上で、小文字・大文字・数字を含めてください。";
 
 function readPasswordLink(hash: string) {
   const params = new URLSearchParams(hash.slice(1));
@@ -13,6 +14,33 @@ function readPasswordLink(hash: string) {
 
   if (!tokenHash || (type !== "invite" && type !== "recovery")) return null;
   return { token_hash: tokenHash, type } as const;
+}
+
+async function completeInvite(tokenHash: string, password: string): Promise<string | null> {
+  if (password.length < 6 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+    return PASSWORD_REQUIREMENTS;
+  }
+
+  const options = {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+  };
+  const verification = await fetch("/api/admin-invite-setup", {
+    ...options,
+    body: JSON.stringify({ step: "verify", tokenHash }),
+  });
+  const verified = await verification.json();
+  if (!verification.ok || verified.verified !== true) {
+    return typeof verified.error === "string" ? verified.error : PASSWORD_UPDATE_ERROR;
+  }
+
+  const completion = await fetch("/api/admin-invite-setup", {
+    ...options,
+    body: JSON.stringify({ step: "complete", tokenHash, password }),
+  });
+  const result = await completion.json();
+  if (completion.ok && result.configured === true) return null;
+  return typeof result.error === "string" ? result.error : PASSWORD_UPDATE_ERROR;
 }
 
 export default function AdminSetPasswordPage() {
@@ -37,15 +65,28 @@ export default function AdminSetPasswordPage() {
       return;
     }
 
-    auth.current ??= createPasswordSetupAuth();
-    if (!auth.current) {
-      setErrorMessage("管理者ログインの接続設定を確認してください。");
-      return;
-    }
-
     setErrorMessage("");
     setIsSaving(true);
     try {
+      if (passwordLink.type === "invite") {
+        const error = await completeInvite(passwordLink.token_hash, password);
+        if (error) {
+          setErrorMessage(error);
+          return;
+        }
+
+        navigate("/admin/set-password", { replace: true });
+        form.reset();
+        setIsSaved(true);
+        return;
+      }
+
+      auth.current ??= createPasswordSetupAuth();
+      if (!auth.current) {
+        setErrorMessage("管理者ログインの接続設定を確認してください。");
+        return;
+      }
+
       if (!linkVerified.current) {
         const { data, error } = await auth.current.auth.verifyOtp(passwordLink);
         if (error || !data.session) {
@@ -61,7 +102,7 @@ export default function AdminSetPasswordPage() {
       if (error) {
         setErrorMessage(
           error.code === "weak_password"
-            ? "パスワードは6文字以上で、小文字・大文字・数字を含めてください。"
+            ? PASSWORD_REQUIREMENTS
             : PASSWORD_UPDATE_ERROR,
         );
         return;
