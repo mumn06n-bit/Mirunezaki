@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import PageLayout from "@/components/PageLayout";
 import { getSupabaseAuth } from "@/lib/supabase";
 import "./AdminLoginPage.css";
@@ -103,6 +103,9 @@ export default function AdminLoginPage() {
                     >
                         {isLoading ? "ログイン中..." : "ログイン"}
                     </button>
+                    <Link className="admin-login-link" to="/admin/forgot-password">
+                        パスワードを忘れた場合
+                    </Link>
                 </form>
             </div>
         </PageLayout>
