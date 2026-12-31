@@ -103,7 +103,7 @@ export default function AdminLoginPage() {
                     >
                         {isLoading ? "ログイン中..." : "ログイン"}
                     </button>
-                    <Link className="admin-login-link" to="/admin/forgot-password">
+                    <Link className="admin-login-forgot-password" to="/admin/forgot-password">
                         パスワードを忘れた場合
                     </Link>
                 </form>
