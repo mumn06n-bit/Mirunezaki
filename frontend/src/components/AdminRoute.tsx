@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { getSupabaseAuth } from "@/lib/supabase";
+import "@/pages/AdminLoginPage/AdminLoginPage.css";
 import AdminSensorsPage from "@/pages/AdminSensorsPage/AdminSensorsPage";
 import PageLayout from "./PageLayout";
 
@@ -52,8 +53,12 @@ export default function AdminRoute() {
   if (!supabase) {
     return (
       <PageLayout title="管理者画面">
-        <p role="alert">管理者ログインの接続設定を確認してください。</p>
-        <Link to="/settings">設定画面へ戻る</Link>
+        <div className="admin-login-container">
+          <div className="admin-login-form">
+            <p role="alert">管理者ログインの接続設定を確認してください。</p>
+            <Link className="admin-login-link" to="/settings">設定画面へ戻る</Link>
+          </div>
+        </div>
       </PageLayout>
     );
   }
@@ -77,12 +82,16 @@ export default function AdminRoute() {
 
   return (
     <PageLayout title="管理者画面">
-      <p role="alert">
-        {access.status === "forbidden"
-          ? "このアカウントには管理者権限がありません。"
-          : "管理者権限を確認できませんでした。"}
-      </p>
-      <Link to="/admin/login">ログイン画面へ戻る</Link>
+      <div className="admin-login-container">
+        <div className="admin-login-form">
+          <p role="alert">
+            {access.status === "forbidden"
+              ? "このアカウントには管理者権限がありません。"
+              : "管理者権限を確認できませんでした。"}
+          </p>
+          <Link className="admin-login-link" to="/admin/login">ログイン画面へ戻る</Link>
+        </div>
+      </div>
     </PageLayout>
   );
 }
