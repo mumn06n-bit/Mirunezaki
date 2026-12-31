@@ -5,7 +5,7 @@ import { createPasswordSetupAuth } from "@/lib/supabase";
 import "../AdminLoginPage/AdminLoginPage.css";
 
 const PASSWORD_UPDATE_ERROR = "パスワードを設定できませんでした。時間をおいて再度お試しください。";
-const PASSWORD_REQUIREMENTS = "パスワードは6文字以上で、小文字・大文字・数字を含めてください。";
+const PASSWORD_REQUIREMENTS = "パスワードは最低6文字以上、小文字・大文字・数字を含めてください";
 
 function readPasswordLink(hash: string) {
   const params = new URLSearchParams(hash.slice(1));
@@ -140,7 +140,17 @@ export default function AdminSetPasswordPage() {
           <form className="admin-login-form" onSubmit={handleSubmit}>
             <div className="admin-login-field">
               <label htmlFor="admin-new-password">新しいパスワード</label>
-              <input id="admin-new-password" name="password" type="password" autoComplete="new-password" required />
+              <p id="admin-password-requirements" className="admin-password-requirements">
+                {PASSWORD_REQUIREMENTS}
+              </p>
+              <input
+                id="admin-new-password"
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                aria-describedby="admin-password-requirements"
+                required
+              />
             </div>
             <div className="admin-login-field">
               <label htmlFor="admin-confirm-password">新しいパスワード（確認）</label>

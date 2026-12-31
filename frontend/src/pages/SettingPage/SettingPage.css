@@ -119,15 +119,13 @@
 }
 
 .admin-page-button {
-  min-width: 150px;
-  height: 42px;
+  min-height: 44px;
   padding: 0 12px;
 
-  background-color: var(--primary);
-  color: var(--text-white);
+  background: transparent;
+  color: var(--primary);
 
   border: none;
-  border-radius: 10px;
 
   font-size: 14px;
   font-weight: bold;

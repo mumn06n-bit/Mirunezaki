@@ -59,25 +59,39 @@
     text-align: center;
 }
 
-.admin-login-button {
+.admin-password-requirements {
+    margin: 0;
+    color: var(--black);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.admin-login-button,
+.admin-login-link {
+    display: block;
+    box-sizing: border-box;
     width: 100%;
     padding: 14px;
     border: none;
     border-radius: 8px;
     background-color: var(--primary);
     color: white;
+    font-family: inherit;
     font-size: 16px;
     font-weight: bold;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
     cursor: pointer;
+}
+
+.admin-login-button:focus-visible,
+.admin-login-link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
 }
 
 .admin-login-button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-}
-
-.admin-login-link {
-    color: var(--primary);
-    font-size: 14px;
-    text-align: center;
 }
