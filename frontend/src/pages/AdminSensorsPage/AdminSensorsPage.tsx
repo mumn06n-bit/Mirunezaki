@@ -252,6 +252,8 @@ export default function AdminSensorsPage({ token }: { token: string }) {
 
   // センサを一覧から削除（この時点ではまだ保存されない）
   const handleDelete = (id: string) => {
+    if (!window.confirm("本当に削除しますか？")) return;
+
     setSensors((prev) => prev.filter((sensor) => sensor.id !== id));
     setExpandedId(null);
 

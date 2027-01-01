@@ -108,33 +108,34 @@ function CatalogSensorItem({
               />
             </div>
 
-            <fieldset className="admin-sensor-switch-time">
-              <legend>切り替え日時（日本時間）</legend>
+            <div className="admin-sensor-field admin-sensor-switch-time" role="group" aria-labelledby={`${id}-switch-time`}>
+              <span id={`${id}-switch-time`}>切り替え日時</span>
               <div className="admin-sensor-switch-controls">
-                <input
-                  type="date"
-                  aria-label="切り替え日"
-                  value={draft.switchTime.date}
-                  onChange={(event) => updateSwitchTime("date", event.target.value)}
-                />
-                <div className="admin-sensor-switch-clock">
-                  <select
-                    aria-label="切り替え時刻の時"
-                    value={draft.switchTime.hour}
-                    onChange={(event) => updateSwitchTime("hour", event.target.value)}
-                  >
-                    {hours.map((hour) => <option key={hour} value={hour}>{hour}</option>)}
-                  </select>
-                  <span>時</span>
-                  <select
-                    aria-label="切り替え時刻の分"
-                    value={draft.switchTime.minute}
-                    onChange={(event) => updateSwitchTime("minute", event.target.value)}
-                  >
-                    <option value="00">00</option>
-                    <option value="30">30</option>
-                  </select>
-                  <span>分</span>
+                <div className="admin-sensor-switch-inputs">
+                  <input
+                    type="date"
+                    aria-label="切り替え日"
+                    value={draft.switchTime.date}
+                    onChange={(event) => updateSwitchTime("date", event.target.value)}
+                  />
+                  <div className="admin-sensor-switch-clock">
+                    <select
+                      aria-label="切り替え時刻の時"
+                      value={draft.switchTime.hour}
+                      onChange={(event) => updateSwitchTime("hour", event.target.value)}
+                    >
+                      {hours.map((hour) => <option key={hour} value={hour}>{hour}</option>)}
+                    </select>
+                    <span aria-hidden="true">:</span>
+                    <select
+                      aria-label="切り替え時刻の分"
+                      value={draft.switchTime.minute}
+                      onChange={(event) => updateSwitchTime("minute", event.target.value)}
+                    >
+                      <option value="00">00</option>
+                      <option value="30">30</option>
+                    </select>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -144,7 +145,7 @@ function CatalogSensorItem({
                   直近の時刻に自動調整
                 </button>
               </div>
-            </fieldset>
+            </div>
 
             <div className="admin-sensor-field">
               <span>接続テスト</span>
@@ -158,8 +159,15 @@ function CatalogSensorItem({
                 <span>有効化</span>
                 <input type="checkbox" disabled aria-describedby={`${id}-activation-status`} />
                 <span className="admin-toggle-slider" aria-hidden="true" />
+                <span className="admin-status-note" id={`${id}-activation-status`}>状態未連携</span>
               </label>
-              <span className="admin-status-note" id={`${id}-activation-status`}>状態未連携</span>
+              <button
+                type="button"
+                className="admin-sensor-delete"
+                onClick={() => { window.confirm("本当に削除しますか？"); }}
+              >
+                削除
+              </button>
             </div>
             <p className="admin-status-note">IDと切り替え日時は画面上で確認できます。台帳への保存は準備中です。</p>
           </div>

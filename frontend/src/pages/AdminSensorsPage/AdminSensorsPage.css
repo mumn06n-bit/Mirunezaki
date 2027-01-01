@@ -66,7 +66,7 @@
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 44px;
+  min-height: 50px;
   padding: 10px 12px;
   border: none;
   border-radius: 0;
@@ -172,8 +172,7 @@
   color: var(--text);
 }
 
-.admin-sensor-field :is(input, select),
-.admin-sensor-switch-controls :is(input, select) {
+.admin-sensor-field :is(input, select) {
   width: 58%;
   min-width: 0;
   height: 34px;
@@ -187,7 +186,7 @@
 }
 
 .admin-sensor-field :is(input, select):focus,
-.admin-sensor-switch-controls :is(input, select, button):focus-visible {
+.admin-sensor-switch-reset:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
 }
@@ -198,38 +197,52 @@
 }
 
 .admin-sensor-switch-time {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+  align-items: flex-start;
 }
 
-.admin-sensor-switch-time legend {
-  margin-bottom: 6px;
-  padding: 0;
-  font-size: 14px;
-  color: var(--text);
+.admin-sensor-switch-time > span:first-child {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
 }
 
 .admin-sensor-switch-controls,
+.admin-sensor-switch-inputs,
 .admin-sensor-switch-clock {
   display: flex;
   align-items: center;
 }
 
 .admin-sensor-switch-controls {
+  flex: 0 1 max(58%, 10.5rem);
   flex-wrap: wrap;
-  gap: 8px;
+  min-width: 0;
+  gap: 6px;
+}
+
+.admin-sensor-switch-inputs {
+  flex: 1 0 min(100%, 11.5rem);
+  min-width: 0;
+  gap: 6px;
+}
+
+.admin-sensor-switch-inputs input {
+  flex: 1;
+  width: 0;
+  padding-inline: 4px;
+  font-size: 13px;
 }
 
 .admin-sensor-switch-clock {
-  gap: 4px;
-  font-size: 14px;
+  flex-shrink: 0;
+  gap: 3px;
+  font-size: 13px;
 }
 
-.admin-sensor-switch-controls :is(input, select) {
+.admin-sensor-switch-clock select {
   width: auto;
-  max-width: 100%;
+  padding-inline: 2px;
+  font-size: inherit;
 }
 
 .admin-sensor-switch-reset {
