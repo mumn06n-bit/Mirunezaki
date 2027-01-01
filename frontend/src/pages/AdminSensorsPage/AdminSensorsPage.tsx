@@ -379,6 +379,7 @@ export default function AdminSensorsPage({ token }: { token: string }) {
         <div className="admin-sensor-list">
           {sensors.map((sensor) => {
             const isExpanded = expandedId === sensor.id;
+            const isRegistered = savedSensors.some((savedSensor) => savedSensor.id === sensor.id);
 
             const isSensorIdDuplicate = isDuplicateSensorId(
               sensor.sensorId,
@@ -434,20 +435,10 @@ export default function AdminSensorsPage({ token }: { token: string }) {
                         <select
                           id={`type-${sensor.id}`}
                           value={sensor.type}
-                          onChange={(e) =>
-                            handleUpdate(
-                              sensor.id,
-                              "type",
-                              e.target.value as SensorType
-                            )
-                          }
+                          disabled={isRegistered}
+                          onChange={(e) => handleUpdate(sensor.id, "type", e.target.value)}
                         >
-                          <option value="水温">水温</option>
-                          <option value="塩分">塩分</option>
-                          <option value="DO">DO</option>
-                          <option value="クロロフィル">
-                            クロロフィル
-                          </option>
+                          {SENSOR_TYPE_ORDER.map((type) => <option key={type}>{type}</option>)}
                         </select>
                       </div>
 
@@ -460,19 +451,14 @@ export default function AdminSensorsPage({ token }: { token: string }) {
                           id={`name-${sensor.id}`}
                           type="text"
                           value={sensor.name}
-                          onChange={(e) =>
-                            handleUpdate(
-                              sensor.id,
-                              "name",
-                              e.target.value
-                            )
-                          }
+                          disabled={isRegistered}
+                          onChange={(e) => handleUpdate(sensor.id, "name", e.target.value)}
                         />
                       </div>
 
                       <div className="admin-sensor-field">
                         <label htmlFor={`sensor-id-${sensor.id}`}>
-                          センサID
+                          ID
                         </label>
 
                         <div className="admin-sensor-input-area">
@@ -484,7 +470,7 @@ export default function AdminSensorsPage({ token }: { token: string }) {
                                 ? ""
                                 : sensor.sensorId
                             }
-                            placeholder="センサIDを入力"
+                            placeholder="IDを入力"
                             onChange={(e) =>
                               handleUpdate(
                                 sensor.id,
@@ -553,7 +539,7 @@ export default function AdminSensorsPage({ token }: { token: string }) {
             );
           })}
 
-          <AdminSensorCatalog token={token} />
+          <AdminSensorCatalog token={token} expandedId={expandedId} onToggle={handleToggle} />
 
           {/* 新規登録用の箱 */}
           {showAddForm && (
@@ -627,7 +613,7 @@ export default function AdminSensorsPage({ token }: { token: string }) {
 
                     <div className="admin-sensor-field">
                       <label htmlFor="new-sensor-id">
-                        センサID
+                        ID
                       </label>
 
                       <div className="admin-sensor-input-area">
@@ -638,7 +624,7 @@ export default function AdminSensorsPage({ token }: { token: string }) {
                           onChange={(e) =>
                             setNewSensorId(e.target.value)
                           }
-                          placeholder="センサIDを入力"
+                          placeholder="IDを入力"
                         />
 
                         {isNewSensorIdDuplicate && (
