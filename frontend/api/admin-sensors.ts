@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 type ApiRequest = {
   method?: string;
   headers?: Record<string, string | string[] | undefined>;
+  query?: Record<string, string | string[] | undefined>;
 };
 
 type ApiResponse = {
@@ -59,7 +60,32 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       return res.status(403).json({ error: "管理者権限がありません。" });
     }
 
-    return res.status(200).json({ isAdmin: true });
+    if (req.query?.include !== "catalog") {
+      return res.status(200).json({ isAdmin: true });
+    }
+
+    const now = new Date().toISOString();
+    const { data, error: catalogError } = await supabase
+      .from("sensor_slots")
+      .select("slot_key, display_name, profile_key, sensor_assignments(device_id)")
+      .order("slot_key")
+      // 交換時刻までは、終了予定の旧機器を表示する。
+      .lte("sensor_assignments.valid_from", now)
+      .or(`valid_to.is.null,valid_to.gt.${now}`, { referencedTable: "sensor_assignments" })
+      .order("valid_from", { referencedTable: "sensor_assignments", ascending: false })
+      .order("id", { referencedTable: "sensor_assignments" })
+      .limit(1, { referencedTable: "sensor_assignments" });
+
+    if (catalogError) {
+      console.error("センサ台帳を読み込めませんでした。", catalogError.code);
+      return res.status(500).json({ error: "センサ台帳を読み込めませんでした。" });
+    }
+
+    const sensors = data.map(({ sensor_assignments, ...slot }) => ({
+      ...slot,
+      device_id: sensor_assignments[0]?.device_id ?? null,
+    }));
+    return res.status(200).json({ sensors });
   } catch {
     return res.status(500).json({ error: "管理者権限を確認できませんでした。" });
   }

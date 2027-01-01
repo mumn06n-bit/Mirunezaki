@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PageLayout from "@/components/PageLayout";
+import AdminSensorCatalog from "./AdminSensorCatalog";
 import "./AdminSensorsPage.css";
 
 type SensorType = "水温" | "塩分" | "DO" | "クロロフィル";
@@ -108,7 +109,7 @@ const initialSensors: Sensor[] = [
   },
 ];
 
-export default function AdminSensorsPage() {
+export default function AdminSensorsPage({ token }: { token: string }) {
   const navigate = useNavigate();
 
   // 編集中のセンサ情報
@@ -551,6 +552,8 @@ export default function AdminSensorsPage() {
               </div>
             );
           })}
+
+          <AdminSensorCatalog token={token} />
 
           {/* 新規登録用の箱 */}
           {showAddForm && (

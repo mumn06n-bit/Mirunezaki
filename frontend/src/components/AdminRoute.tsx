@@ -78,7 +78,7 @@ export default function AdminRoute() {
   if (access.status === "unauthenticated") {
     return <Navigate to="/admin/login" replace />;
   }
-  if (access.status === "allowed") return <AdminSensorsPage />;
+  if (access.status === "allowed") return <AdminSensorsPage token={access.token} />;
 
   return (
     <PageLayout title="管理者画面">

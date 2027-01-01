@@ -100,6 +100,45 @@
   color: #888888;
 }
 
+.admin-sensor-catalog {
+  margin-top: 8px;
+  color: var(--text);
+}
+
+.admin-sensor-catalog h2 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.admin-sensor-catalog p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.admin-sensor-catalog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-sensor-catalog-row {
+  gap: 12px;
+  border: 1px solid #c5d3df;
+  border-radius: 8px;
+  cursor: auto;
+  overflow-wrap: anywhere;
+}
+
+.admin-sensor-catalog-row small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
 /* 展開部分 */
 .admin-sensor-detail {
   width: 100%;
